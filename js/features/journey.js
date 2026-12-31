@@ -100,20 +100,7 @@ function openJourneyDrawer() {
       </button>
     </div>
 
-    <div class="j-chart-card">
-      <div class="j-metric-tabs">
-        ${['Hasanat','Verses','Pages','Time'].map(tab => `<button class="j-metric-btn ${m===tab?'active':''}" onclick="state.journeyMetric='${tab}'; openJourneyDrawer();">${tab}</button>`).join('')}
-      </div>
-      <div class="card-row" style="padding:2px 2px 6px; border-bottom:1px solid rgba(255,255,255,0.08);">
-        <div>
-          <div style="font-size:12px; color:#a1a1aa;">You have earned</div>
-          <div style="font-size:19px; font-weight:800; margin-top:2px;">${cfg.total} ${cfg.unit}</div>
-        </div>
-        <span style="font-size:30px;">${cfg.icon}</span>
-      </div>
-      ${svg}
-    </div>
-
+// ... existing code ...
     <div class="j-chart-card" style="gap:10px;">
       <div class="card-row">
         <strong style="font-size:14.5px;">Quran Completion</strong>
@@ -121,8 +108,11 @@ function openJourneyDrawer() {
       </div>
       <div style="border:1px solid rgba(255,255,255,0.12); border-radius:16px; padding:16px; text-align:center;">
         <div style="font-size:28px; margin-bottom:4px;">📚</div>
-        <div style="font-size:12px; color:#a1a1aa; font-weight:600;">Your completions</div>
-        <div style="font-size:20px; font-weight:800; margin-top:2px;">${state.totalCompletions}</div>
+        <div style="font-size:12px; color:#a1a1aa; font-weight:600;">Current progress</div>
+        <div style="font-size:22px; font-weight:800; color:var(--green); margin-top:2px;">${completionPct()}%</div>
+        <div style="font-size:11.5px; color:#d4d4d8; margin-top:2px;">${state.readPages.length} / 604 pages</div>
+        <div class="progress-track" style="margin-top:10px;"><div class="progress-fill" style="width:${completionPct()}%;"></div></div>
+        <div style="font-size:11.5px; color:#a1a1aa; margin-top:10px;">Full completions: <strong style="color:#fff;">${state.totalCompletions}</strong></div>
       </div>
     </div>
   `);
