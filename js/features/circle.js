@@ -67,21 +67,22 @@ function reportButton(pid) {
 function reportName(pid) {
   if (confirm('Report this username as offensive?')) circleAction(async () => { await social().report(pid); return 'Thank you. The report has been sent.'; });
 }
-function friendsPanel(me, requests) {
-  const requestRows = requests.map(r => `<div class="lb-row"><div><strong>${escapeHtml(r.name)}</strong><div class="lb-caption">${r.incoming ? 'wants to be your friend' : 'request sent'}</div></div>
-    <div style="display:flex; gap:6px;">${r.incoming ? `<button class="btn-primary" onclick="answerRequest(${Number(r.id)}, true)">Accept</button>` : ''}
-    ${r.incoming ? reportButton(r.pid) : ''}
-    <button class="pill-btn" onclick="answerRequest(${Number(r.id)}, false)">${r.incoming ? 'Decline' : 'Cancel'}</button></div></div>`).join('');
+function inviteCard(me) {
   return `<div class="card friend-card">
-      <div class="card-row"><div><div class="lb-caption">Your friend code</div><strong class="friend-code">${escapeHtml(me.code)}</strong></div>
-        <button class="pill-btn" onclick="copyInvite()">Copy</button></div>
-      <button class="btn-primary whatsapp" onclick="inviteWhatsApp()">Invite on WhatsApp</button>
-      <form onsubmit="event.preventDefault(); addFriend()">
-        <input id="friend-search" class="field" placeholder="Friend's code or email" autocomplete="off" value="${escapeHtml(pendingCode)}" />
-        <button class="btn-primary">Send request</button>
-      </form>
-      ${isLive() ? '' : '<div class="lb-caption">Preview: try the code NUR-SAMPLE02</div>'}
-    </div>${requestRows ? `<div class="section-title">Friend requests</div>${requestRows}` : ''}`;
+    <div class="card-row"><div><div class="lb-caption">Your friend code</div><strong class="friend-code">${escapeHtml(me.code)}</strong></div>
+      <button class="pill-btn" onclick="copyInvite()">Copy</button></div>
+    <button class="btn-primary whatsapp" onclick="inviteWhatsApp()">Invite on WhatsApp</button>
+    <form onsubmit="event.preventDefault(); addFriend()">
+      <input id="friend-search" class="field" placeholder="Friend's code or email" autocomplete="off" value="${escapeHtml(pendingCode)}" />
+      <button class="btn-primary">Send request</button>
+    </form>
+  </div>`;
+}
+function friendsPanel(me, requests) {
+  const rows = requests.map(r => `<div class="lb-row"><div><strong>${escapeHtml(r.name)}</strong><div class="lb-caption">${r.incoming ? 'wants to be your friend' : 'request sent'}</div></div>
+    <div style="display:flex; gap:6px;">${r.incoming ? `<button class="btn-primary" onclick="answerRequest(${Number(r.id)}, true)">Accept</button>` + reportButton(r.pid) : ''}
+    <button class="pill-btn" onclick="answerRequest(${Number(r.id)}, false)">${r.incoming ? 'Decline' : 'Cancel'}</button></div></div>`).join('');
+  return rows ? `<div class="section-title">Friend requests</div>${rows}` : '';
 }
 
 function addFriend() {
