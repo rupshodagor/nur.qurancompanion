@@ -1,5 +1,5 @@
 const state = {
-  ramadan: false, hijriOffset: 0, days: {}, pauses: [], khatmDays: 30, firstUse: '', downloaded: [], maghrib: '18:00', recLog: {}, utc: {}, demo: null, goalMode: 'time',
+  ramadan: false, hijriOffset: 0, days: {}, pauses: [], khatmDays: 30, firstUse: '', downloaded: [], maghrib: '18:00', recLog: {}, utc: {}, demo: null, goalMode: 'time', sync: {},
   dailyGoalEnabled: true, dailyMinutes: 5, streakPaused: false, activeGemTopic: '',
   currentSurah: 'Al-Fatihah', currentSurahNum: 1, currentVerseIdx: 0,
   activeReaderSurahNum: 1, activeReaderSurah: 'Al-Fatihah', activeReaderIdx: 0,
@@ -19,7 +19,7 @@ const state = {
 };
 
 const SAVE_KEY = 'wird-v1';
-const SAVED_FIELDS = ['hijriOffset','days','pauses','khatmDays','firstUse','dailyGoalEnabled','dailyMinutes','streakPaused','currentSurah','currentSurahNum','currentVerseIdx','sepSurahNum','sepSurahName','sepSurahMeta','sepStartVerse','favourites','bookmarks','notes','learnedWords','vocabStarred','vocabStrength','readerMode','arabicScript','arabicSize','showTajwid','showTranslation','vibrateOnTap','totalCompletions','readPages','downloaded','maghrib','recLog','utc','demo','lbTab','goalMode'];
+const SAVED_FIELDS = ['hijriOffset','days','pauses','khatmDays','firstUse','dailyGoalEnabled','dailyMinutes','streakPaused','currentSurah','currentSurahNum','currentVerseIdx','sepSurahNum','sepSurahName','sepSurahMeta','sepStartVerse','favourites','bookmarks','notes','learnedWords','vocabStarred','vocabStrength','readerMode','arabicScript','arabicSize','showTajwid','showTranslation','vibrateOnTap','totalCompletions','readPages','downloaded','maghrib','recLog','utc','demo','lbTab','goalMode','sync'];
 function dateKey(d = new Date()) { return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
 function addDays(d, n) { const x = new Date(d); x.setDate(x.getDate() + n); return x; }
 function dayRecord(key = dateKey()) { return state.days[key] || { verses: 0, hasanat: 0, seconds: 0, pages: 0, read: [] }; }
@@ -71,6 +71,7 @@ function markRead(list) {
     if (!rec.read.includes(key)) rec.read.push(key); // unique verses, for surah progress
     rec.verses++; rec.hasanat += verseReward(v);
     state.utc.verses++; state.utc.hasanat += verseReward(v);
+    countPageEnd(rec, v);
   });
   updateHomeStats(); updateReaderStats(); save();
 }
