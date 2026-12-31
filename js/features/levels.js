@@ -6,11 +6,20 @@ const LEVELS = [[1,'Mubtadi','The Beginner'],[3,'Talib','The Seeker'],[5,'Qari',
 function levelFor(seconds) { return LEVELS.filter(l => seconds >= l[0] * 60).length; }
 function levelGroup(n) { return n > 20 ? 'Ultimate Achievement' : n > 10 ? 'Path of Guidance' : 'Seeds of Iman'; }
 function levelTime(min) { return min > 360 ? '6+ hours' : min < 60 ? `${min} min` : `${Math.floor(min / 60)}h${min % 60 ? ` ${min % 60}m` : ''}`; }
+function levelIcon(n) {
+  if (n >= 21) return '👑';
+  if (n >= 16) return '⭐';
+  if (n >= 11) return '🌙';
+  if (n >= 8)  return '🌳';
+  if (n >= 5)  return '🌿';
+  return '🌱';
+}
 function renderLevel() {
   const n = levelFor(dayRecord().seconds), l = LEVELS[n - 1], num = String(n).padStart(2, '0');
   const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
   set('lvl-num', num);
   set('r-lvl-num', num);
+  set('r-lvl-icon', levelIcon(n));
   set('lvl-group', levelGroup(n));
   set('lvl-title', l ? `${l[1]} • ${l[2]}` : '1m for Lvl 01');
   set('r-lvl-title', l ? `${l[1]} • ${l[2]}` : '1m for Lvl 01');
