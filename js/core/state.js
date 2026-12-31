@@ -11,9 +11,9 @@ const state = {
   quizScore: 0, quizTotal: 0, quizCurrent: null, quizOptions: [], quizAnswered: false, quizPicked: '',
   journeyMetric: 'Hasanat', journeyCalExpanded: false, journeySelectedDay: '', journeyMonthOffset: 0,
   lbTab: 'friends',
-  readerMode: 'verse', arabicScript: 'Amiri', arabicSize: 27,
-  showTajwid: true,
-  showTranslation: true, showTransliteration: false, highlightWords: true, vibrateOnTap: true,
+  readerMode: 'verse', arabicScript: 'Hafs', arabicSize: 27,
+  showTajwid: false,
+  showTranslation: false, showTransliteration: false, highlightWords: true, vibrateOnTap: true,
   totalCompletions: 0, readPages: [],
   currentMushafPage: 1
 };
