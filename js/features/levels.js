@@ -8,6 +8,20 @@ function levelGroup(n) { return n > 20 ? 'Ultimate Achievement' : n > 10 ? 'Path
 function levelTime(min) { return min > 360 ? '6+ hours' : min < 60 ? `${min} min` : `${Math.floor(min / 60)}h${min % 60 ? ` ${min % 60}m` : ''}`; }
 const LEVEL_ICONS = ['🌱','🔍','📖','📚','💭','🌙','🤍','🔥','💫','🔁',
   '🧭','🗺️','💪','⏳','🤲','🌾','⛰️','🕊️','💡','📿','👑'];
+function renderStreakIcon() {
+  const days = state.streak;
+  const [icon, colour] = state.streakPaused ? ['❄️', '#7dd3fc']
+    : days >= 365 ? ['👑', '#facc15']
+    : days >= 100 ? ['🕌', '#34d399']
+    : days >= 30 ? ['🌙', '#a78bfa']
+    : days >= 7 ? ['🌟', '#fbbf24']
+    : days >= 1 ? ['🔥', '#fb923c']
+    : ['🕯️', ''];
+  document.getElementById('streak-icon').textContent = icon;
+  const btn = document.getElementById('streak-btn');
+  btn.style.borderColor = colour;
+  btn.style.boxShadow = colour ? `0 0 10px ${colour}` : '';
+}
 function renderLevel() {
   const n = levelFor(dayRecord().seconds), l = LEVELS[n - 1], num = String(n).padStart(2, '0');
   const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
@@ -19,6 +33,7 @@ function renderLevel() {
   set('lvl-group', levelGroup(n));
   set('lvl-title', l ? `${l[1]} • ${l[2]}` : '1m for Lvl 01');
   set('r-lvl-title', l ? `${l[1]} • ${l[2]}` : '1m for Lvl 01');
+renderStreakIcon();
 }
 function openLevelsDrawer() {
   const now = levelFor(dayRecord().seconds);
