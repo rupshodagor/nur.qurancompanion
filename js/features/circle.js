@@ -1,4 +1,33 @@
 let circleRender = 0, pendingCode = '', signInEmail = '';
++let lbPeriod = 'today'; // 'today' | 'all'
+const initials = name => escapeHtml(String(name).split(/\s+/).filter(w => /^\p{L}/u.test(w)).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '☪');
+
++function switchLbPeriod(period) { lbPeriod = period; renderLeaderboard(); }
+function switchLbTab(tab) { state.lbTab = tab; renderLeaderboard(); }
+@@ -14,3 +15,3 @@
+document.querySelectorAll('#screen-circle .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === state.lbTab));
+
+document.getElementById('lb-note').textContent = isLive() ? 'Resets daily at 00:00 UTC' : 'Preview mode: sample people, nothing is sent';
+
+document.getElementById('lb-note').textContent = isLive() ? (lbPeriod === 'all' ? 'All-time totals' : 'Resets daily at 00:00 UTC') : 'Preview mode: sample people, nothing is sent';
+show('Loading…');
+@@ -22,3 +23,3 @@
+const scope = state.lbTab;
+
+const [rows, requests, friends] = await Promise.all([api.leaderboard(scope), scope === 'friends' ? api.requests() : [], scope === 'friends' ? api.friends() : []]);
+
+const [rows, requests, friends] = await Promise.all([api.leaderboard(scope, lbPeriod), scope === 'friends' ? api.requests() : [], scope === 'friends' ? api.friends() : []]);
+const periodToggle = `
+
+ <button class="seg-btn ${lbPeriod === 'today' ? 'active' : ''}" onclick="switchLbPeriod('today')">Today</button>
+
+
+ <button class="seg-btn ${lbPeriod === 'all' ? 'active' : ''}" onclick="switchLbPeriod('all')">All-Time</button>
+
+
+show(head + board + manage);
+
+show(periodToggle + head + board + manage);
 const initials = name => escapeHtml(String(name).split(/\s+/).filter(w => /^\p{L}/u.test(w)).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '☪');
 
 let friendListOpen = false;
