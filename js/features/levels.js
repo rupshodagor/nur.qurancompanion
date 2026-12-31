@@ -8,10 +8,12 @@ function levelGroup(n) { return n > 20 ? 'Ultimate Achievement' : n > 10 ? 'Path
 function levelTime(min) { return min > 360 ? '6+ hours' : min < 60 ? `${min} min` : `${Math.floor(min / 60)}h${min % 60 ? ` ${min % 60}m` : ''}`; }
 function renderLevel() {
   const n = levelFor(dayRecord().seconds), l = LEVELS[n - 1], num = String(n).padStart(2, '0');
-  const set = (id, val) => { document.getElementById(id).textContent = val; };
-  set('lvl-num', num); set('r-lvl-num', num); set('lvl-group', levelGroup(n));
-  set('lvl-title', l ? `${l[1]} • ${l[2]}` : 'Read 1 minute to reach Level 1');
-  set('r-lvl-title', l ? `${levelGroup(n)} • ${l[1]}` : 'Read 1 min for Level 1');
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  set('lvl-num', num);
+  set('r-lvl-num', num);
+  set('lvl-group', levelGroup(n));
+  set('lvl-title', l ? `${l[1]} • ${l[2]}` : '1m for Lvl 01');
+  set('r-lvl-title', l ? `${l[1]} • ${l[2]}` : '1m for Lvl 01');
 }
 function openLevelsDrawer() {
   const now = levelFor(dayRecord().seconds);
