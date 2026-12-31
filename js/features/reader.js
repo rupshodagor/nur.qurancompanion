@@ -16,8 +16,9 @@ function renderTimer() {
   document.getElementById('r-stat-time').textContent = `${two(Math.floor(s / 60))}m:${two(s % 60)}s`;
   document.getElementById('r-total-min').textContent = `${Math.floor(s / 60)}m ${two(s % 60)}s`;
   renderLevel();
-  const rem = Math.max(0, state.dailyMinutes * 60 - s);
-  const digits = two(Math.floor(rem / 60)).slice(-2) + two(rem % 60);
+  const goalSec = state.dailyMinutes * 60;
+  const shown = s < goalSec ? goalSec - s : s; // counts down to goal, then counts up
+  const digits = two(Math.floor(shown / 60)).slice(-2) + two(shown % 60);
   ['rt-m1','rt-m2','rt-s1','rt-s2'].forEach((id, i) => { document.getElementById(id).textContent = digits[i]; });
 }
 
