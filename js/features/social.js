@@ -55,6 +55,8 @@ const liveApi = {
   friends: () => rpc('list_friends'),
   remove: id => rpc('remove_friend', { p_id: id }),
   leaderboard: scope => rpc('leaderboard', { p_scope: scope }),
+  leaderboard: (scope, period = 'today') => rpc(period === 'all' ? 'leaderboard_all_time' : 'leaderboard', { p_scope: scope }),
+async submit(s) { await rpc('submit_stats', { p_day: utcToday().day, p_verses: s.verses, p_hasanat: s.hasanat, p_seconds: s.seconds, p_streak: s.streak, p_words: s.words }); },
   async submit(s) { await rpc('submit_stats', { p_day: utcToday().day, p_verses: s.verses, p_hasanat: s.hasanat, p_seconds: s.seconds, p_streak: s.streak, p_words: s.words }); },
   async signOut() { await (await supabaseClient()).auth.signOut(); },
   async deleteAccount() { await rpc('delete_account'); await this.signOut(); }
