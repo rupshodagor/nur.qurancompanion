@@ -27,6 +27,7 @@ function updateHomeStats(period = state.homePeriod || 'today') {
   set('q-stat-verses', total.verses);
   set('q-stat-time', formatDuration(total.seconds));
   set('q-stat-pages', total.pages);
+  renderLevel();
   set('home-hasanat', `${state.hasanatToday.toLocaleString()} Hasanat today`);
   set('home-verses-goal', `${goal.done} / ${goal.target} ${goal.unit}`);
   set('home-words-count', state.learnedWords.length);

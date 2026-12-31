@@ -1,6 +1,8 @@
 let circleRender = 0, pendingCode = '', signInEmail = '';
 const initials = name => escapeHtml(String(name).split(/\s+/).filter(w => /^\p{L}/u.test(w)).slice(0, 2).map(w => w[0]).join('').toUpperCase() || '☪');
 
+let friendListOpen = false;
+function toggleFriendList() { friendListOpen = !friendListOpen; renderLeaderboard(); }
 function switchLbTab(tab) { state.lbTab = tab; renderLeaderboard(); }
 
 // Runs an action, shows any error, then redraws
@@ -28,8 +30,8 @@ async function renderLeaderboard() {
     const head = scope === 'friends' ? friendsPanel(me, requests)
       : scope === 'region' ? `<div class="lb-caption">${flagOf(me.country)} ${escapeHtml(countryName(me.country))}</div>` : '';
     const board = rows.map(u => leaderRow(u, scope)).join('') || '<div class="card">No readers yet today.</div>';
-    const manage = scope === 'friends' && friends.length
-      ? `<div class="section-title">Your friends</div>${friends.map(f => `<div class="lb-row"><strong>${escapeHtml(f.name)}</strong><button class="pill-btn" onclick="removeFriend(${Number(f.id)})">Remove</button></div>`).join('')}` : '';
+    const manage = scope === 'friends' ? `<button class="btn-secondary" style="width:100%;" onclick="toggleFriendList()" aria-expanded="${friendListOpen}">${friendListOpen ? 'Hide' : 'Manage'} friends (${friends.length})</button>`
+      + (friendListOpen ? friends.map(f => `<div class="lb-row"><strong>${escapeHtml(f.name)}</strong><button class="pill-btn" onclick="removeFriend(${Number(f.id)})">Delete</button></div>`).join('') || '<div class="card">No friends yet.</div>' : '') : '';
     show(head + board + manage);
   } catch (e) {
     show(`<div class="card">Couldn't reach the server. Check your connection.<button class="btn-secondary" style="margin-top:10px; width:100%;" onclick="renderLeaderboard()">Try again</button></div>`);
@@ -84,7 +86,7 @@ function addFriend() {
   });
 }
 function answerRequest(id, accept) { circleAction(async () => { await social().respond(id, accept); return accept ? 'Friend added' : 'Request removed'; }); }
-function removeFriend(id) { if (confirm('Remove this friend?')) circleAction(async () => { await social().remove(id); return 'Friend removed'; }); }
+function removeFriend(id) { if (confirm('Delete this friend?')) circleAction(async () => { await social().remove(id); return 'Friend removed'; }); }
 
 async function inviteText() {
   const me = await social().profile();
@@ -99,9 +101,30 @@ async function copyInvite() {
 
 // ----- Sign in (live mode only): a one-time code by email, no password -----
 function signInCard() {
-  return `<div class="card friend-card"><strong>Join the leaderboard</strong><div class="lb-caption">Reading works without an account. You need one for friends.</div>
-    <form onsubmit="event.preventDefault(); sendSignInCode()"><input id="auth-email" class="field" type="email" required placeholder="Your email" value="${escapeHtml(signInEmail)}" /><button class="btn-primary">Email me a code</button></form>
-    ${signInEmail ? '<form onsubmit="event.preventDefault(); verifySignInCode()"><input id="auth-code" class="field" inputmode="numeric" required placeholder="Code from the email" /><button class="btn-primary">Sign in</button></form>' : ''}</div>`;
+  return `<div class="card friend-card"><strong>Join the leaderboard</strong><div class="lb-caption">Reading works without an account. You need one for friends and backup.</div>
+    <form onsubmit="event.preventDefault(); passwordSignIn()"><input id="auth-email" class="field" type="email" autocomplete="username" required placeholder="Your email" value="${escapeHtml(signInEmail)}" />
+      <input id="auth-password" class="field" type="password" autocomplete="current-password" required placeholder="Password" /><button class="btn-primary">Sign in</button></form>
+    <div class="lb-caption">New here, or forgot your password? Get a code by email, then set a password in Profile.</div>
+    <button type="button" class="pill-btn" onclick="sendSignInCode()">Email me a code</button>
+    ${signInEmail ? '<form onsubmit="event.preventDefault(); verifySignInCode()"><input id="auth-code" class="field" inputmode="numeric" autocomplete="one-time-code" required placeholder="Code from the email" /><button class="btn-primary">Verify code</button></form>' : ''}</div>`;
+}
+function passwordSignIn() {
+  const email = document.getElementById('auth-email').value.trim(), password = document.getElementById('auth-password').value;
+  circleAction(async () => { await social().signInPassword(email, password); signInEmail = ''; await restoreBackup(); return 'Signed in'; });
+}
+function savePassword() {
+  const password = document.getElementById('new-password').value;
+  if (password.length < 8) return showToast('Use at least 8 characters');
+  circleAction(async () => { await social().setPassword(password); return 'Password saved'; });
+}
+function accountCards() {
+  if (!isLive()) return '';
+  return `<form class="card friend-card" onsubmit="event.preventDefault(); savePassword()"><strong>Password</strong>
+      <input id="new-password" class="field" type="password" autocomplete="new-password" minlength="8" required placeholder="New password (8+ characters)" />
+      <button class="btn-primary">Save password</button></form>
+    <div class="card friend-card"><strong>Cloud backup: ${state.sync.on ? 'On ✓' : 'Off'}</strong>
+      <div class="lb-caption">Keeps your reading history, bookmarks, favourites, notes and settings in your account, so you can restore them on any device. Other users can't see them.</div>
+      ${state.sync.on ? '<button type="button" class="pill-btn" onclick="disableBackup()">Turn off and delete the copy</button>' : '<button type="button" class="btn-primary" onclick="enableBackup()">Turn on backup</button>'}</div>`;
 }
 function sendSignInCode() {
   const email = document.getElementById('auth-email').value.trim();
@@ -109,7 +132,7 @@ function sendSignInCode() {
 }
 function verifySignInCode() {
   const code = document.getElementById('auth-code').value.trim();
-  circleAction(async () => { await social().verify(signInEmail, code); signInEmail = ''; return 'Signed in'; });
+  circleAction(async () => { await social().verify(signInEmail, code); signInEmail = ''; await restoreBackup(); return 'Signed in'; });
 }
 
 // ----- Profile: username and country -----
@@ -143,7 +166,7 @@ async function editProfile() {
   const run = ++circleRender;
   try {
     const me = await social().signedIn() ? await social().profile() : null;
-    if (me && run === circleRender) document.getElementById('lb-list').innerHTML = profileForm(me);
+    if (me && run === circleRender) document.getElementById('lb-list').innerHTML = profileForm(me) + accountCards();
     else renderLeaderboard();
   } catch (e) { renderLeaderboard(); }
 }
@@ -154,8 +177,8 @@ function saveProfileForm() {
   if (boxes.some(b => !b.checked)) return showToast('Please tick both boxes');
   circleAction(async () => { await social().saveProfile(name, country, true); return 'Profile saved'; });
 }
-function signOutUser() { circleAction(async () => { await social().signOut(); return 'Signed out'; }); }
-function deleteUser() { if (confirm('Delete your account, friends and scores?')) circleAction(async () => { await social().deleteAccount(); return 'Account deleted'; }); }
+function signOutUser() { circleAction(async () => { await syncNow(); state.sync.on = false; save(); await social().signOut(); return 'Signed out'; }); }
+function deleteUser() { if (confirm('Delete your account, friends and scores?')) circleAction(async () => { await social().deleteAccount(); state.sync = {}; save(); return 'Account deleted'; }); }
 
 // An invite link looks like ...?add=NUR-XXXXXXXX
 function handleInviteLink() {
@@ -165,3 +188,5 @@ function handleInviteLink() {
   switchScreen('circle');
   showToast('Tap "Send request" to add your friend');
 }
+
+// ---------- Daily levels, from today's reading time ----------

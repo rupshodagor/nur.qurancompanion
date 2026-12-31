@@ -66,4 +66,3 @@ function openRandomGemVerse(title) {
   closeReaderDrawer();
   loadSurah(v.s, v.n, v.a, true);
 }
-function openLevelsDrawer() { openDrawer(`<div class="card-row"><strong>21 Daily Levels</strong><button class="pill-btn" onclick="closeReaderDrawer()">Close</button></div><div class="rec-item"><div><strong>Lvl 01 • Mubtadi</strong><div style="font-size:11px; color:var(--muted);">1 min daily</div></div><span style="color:var(--green);">Current</span></div>`); }
