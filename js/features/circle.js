@@ -94,7 +94,7 @@ function addFriend() {
     const result = await social().addByCode(code);
     if (result !== 'not_found') pendingCode = '';
     return { sent: 'Request sent', friends: 'You are friends', self: 'That is your own code', not_found: 'No one has that code' }[result];
-  });
+  }).then(editProfile);
 }
 function answerRequest(id, accept) { circleAction(async () => { await social().respond(id, accept); return accept ? 'Friend added' : 'Request removed'; }); }
 function removeFriend(id) { if (confirm('Delete this friend?')) circleAction(async () => { await social().remove(id); return 'Friend removed'; }); }
@@ -177,7 +177,7 @@ async function editProfile() {
   const run = ++circleRender;
   try {
     const me = await social().signedIn() ? await social().profile() : null;
-    if (me && run === circleRender) document.getElementById('lb-list').innerHTML = profileForm(me) + accountCards();
+    if (me && run === circleRender) document.getElementById('lb-list').innerHTML = inviteCard(me) + profileForm(me) + accountCards();
     else renderLeaderboard();
   } catch (e) { renderLeaderboard(); }
 }
@@ -196,7 +196,7 @@ function handleInviteLink() {
   const code = new URLSearchParams(location.search).get('add');
   if (!code || !/^NUR-[A-Z0-9]{8}$/i.test(code)) return;
   pendingCode = code.toUpperCase(); state.lbTab = 'friends';
-  switchScreen('circle');
+  editProfile();
   showToast('Tap "Send request" to add your friend');
 }
 
