@@ -100,7 +100,6 @@ function openJourneyDrawer() {
       </button>
     </div>
 
-// ... existing code ...
     <div class="j-chart-card" style="gap:10px;">
       <div class="card-row">
         <strong style="font-size:14.5px;">Quran Completion</strong>
