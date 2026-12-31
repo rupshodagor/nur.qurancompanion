@@ -2,9 +2,7 @@
 (function () {
   const EDITIONS = [
     ['en-tafisr-ibn-kathir', 'English: Ibn Kathir (abridged)'], // "tafisr" is the source's own spelling
-    ['en-al-jalalayn', 'English: Al-Jalalayn'],
-    ['bn-tafseer-ibn-e-kaseer', 'বাংলা: তাফসীর ইবনে কাসীর'],
-    ['bn-tafsir-ahsanul-bayaan', 'বাংলা: আহসানুল বায়ান']
+    ['en-al-jalalayn', 'English: Al-Jalalayn']
   ];
   const cache = {};
   let request = 0;
