@@ -436,3 +436,6 @@ button.q-day-pill { background: transparent; font-family: inherit; }
   padding: 8px 4px; border-radius: 999px; cursor: pointer;
 }
 .j-metric-btn.active { background: #5b21b6; color: #fff; }
+iframe#nl-badge-frame {
+  display: none !important;
+}
