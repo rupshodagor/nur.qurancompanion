@@ -25,7 +25,3 @@ function openDrawer(html) {
 }
 function closeReaderDrawer() { document.getElementById('reader-drawer').classList.remove('open'); updateHomeStats(); save(); }
 function closeDayStatsModal() { document.getElementById('day-stats-modal').classList.remove('open'); }
-function applyGlobalArabicWeight() {
-  const isBold = !!state.arabicBold;
-  document.body.classList.toggle('arabic-bold', isBold);
-
