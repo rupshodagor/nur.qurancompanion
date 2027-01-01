@@ -14,5 +14,5 @@ function init() {
   setInterval(renderRecommended, 60000);
   window.addEventListener('pagehide', save);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); syncNow(); } else { syncNow(); syncRamadanFromHijri(); updateHomeStats(); } });
-
+}
 init();
