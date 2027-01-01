@@ -75,3 +75,20 @@ function markRead(list) {
   });
   updateHomeStats(); updateReaderStats(); save();
 }
+function applyGlobalArabicWeight() {
+  const isBold = !!state.arabicBold;
+  document.body.classList.toggle('arabic-bold', isBold);
+
+  // Keep any Arabic Bold toggle buttons in sync
+  document.querySelectorAll('.js-arabic-bold-toggle').forEach(btn => {
+    btn.textContent = `Arabic: ${isBold ? 'Bold' : 'Normal'}`;
+    btn.setAttribute('aria-pressed', String(isBold));
+    btn.classList.toggle('active', isBold);
+  });
+}
+
+function toggleArabicBold() {
+  state.arabicBold = !state.arabicBold;
+  if (typeof save === 'function') save();
+  applyGlobalArabicWeight();
+}
