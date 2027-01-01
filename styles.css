@@ -126,12 +126,6 @@ body {
   font-synthesis-weight: weight;
 }
 
-/* Global bold override when the toggle is ON */
-body.arabic-bold .arabic-text,
-body.arabic-bold [dir="rtl"],
-body.arabic-bold .r-bismillah {
-  font-weight: 700 !important;
-}
 .level-card {
 background: linear-gradient(135deg, #211a3d, #171329);
 border: 1px solid rgba(167, 139, 250, 0.25);
