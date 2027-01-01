@@ -98,3 +98,15 @@ arabicBold: false,
 habitsByDay: {}, // { '2027-01-01': { prayed: true, fasted: false, morning_adhkar: true } }
 
 // Add 'translationSize', 'arabicBold', 'habitsByDay' to SAVED_FIELDS
+
+function applyReaderTypography() {
+  const arEl = document.getElementById('verse-arabic');
+  const trEl = document.getElementById('verse-translation');
+  if (arEl) {
+    arEl.style.fontSize = `${Number(state.arabicSize || 27)}px`;
+    arEl.style.fontWeight = state.arabicBold ? '700' : '400';
+  }
+  if (trEl) {
+    trEl.style.fontSize = `${Number(state.translationSize || 15)}px`;
+  }
+}
