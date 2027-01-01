@@ -14,5 +14,13 @@ function init() {
   setInterval(renderRecommended, 60000);
   window.addEventListener('pagehide', save);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { save(); syncNow(); } else { syncNow(); syncRamadanFromHijri(); updateHomeStats(); } });
+<button
+  type="button"
+  class="pill-btn js-arabic-bold-toggle"
+  aria-pressed="false"
+  onclick="toggleArabicBold()"
+>
+  Arabic: Normal
+</button>
 }
 init();
