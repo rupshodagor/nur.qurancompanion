@@ -114,10 +114,25 @@ async function copyInvite() {
 function signInCard() {
   return `<div class="card friend-card"><strong>Join the leaderboard</strong><div class="lb-caption">Reading works without an account. You need one for friends and backup.</div>
     <form onsubmit="event.preventDefault(); passwordSignIn()"><input id="auth-email" class="field" type="email" autocomplete="username" required placeholder="Your email" value="${escapeHtml(signInEmail)}" />
-      <input id="auth-password" class="field" type="password" autocomplete="current-password" required placeholder="Password" /><button class="btn-primary">Sign in</button></form>
-    <div class="lb-caption">New here, or forgot your password? Get a code by email, then set a password in Profile.</div>
-    <button type="button" class="pill-btn" onclick="sendSignInCode()">Email me a code</button>
+      <input id="auth-password" class="field" type="password" required placeholder="Password (8+ characters)" />
+      <button class="btn-primary">Sign in</button>
+      <label class="lb-caption"><input type="checkbox" id="auth-backup" /> New account: back up my reading history, notes and bookmarks online (optional)</label>
+      <button type="button" class="pill-btn" onclick="createAccount()">Create account</button></form>
+    <button type="button" class="pill-btn" onclick="sendSignInCode()">Forgot password? Email me a code</button>
     ${signInEmail ? '<form onsubmit="event.preventDefault(); verifySignInCode()"><input id="auth-code" class="field" inputmode="numeric" autocomplete="one-time-code" required placeholder="Code from the email" /><button class="btn-primary">Verify code</button></form>' : ''}</div>`;
+}
+function createAccount() {
+  const email = document.getElementById('auth-email').value.trim(), password = document.getElementById('auth-password').value;
+  const backup = document.getElementById('auth-backup').checked;
+  if (!email.includes('@') || password.length < 8) return showToast('Enter an email and 8+ character password');
+  circleAction(async () => {
+    const { data, error } = await (await supabaseClient()).auth.signUp({ email, password });
+    if (error) throw error;
+    if (!data.session) throw new Error('Confirm email is still on in Supabase');
+    signInEmail = '';
+    if (backup && !await startBackup()) return 'Account created, but backup failed';
+    return 'Account created';
+  });
 }
 function passwordSignIn() {
   const email = document.getElementById('auth-email').value.trim(), password = document.getElementById('auth-password').value;
