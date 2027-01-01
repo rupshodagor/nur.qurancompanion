@@ -1,12 +1,19 @@
 function buildJourneyChartSVG(metric) {
-  const dates = [4,3,2,1,0].map(n => addDays(new Date(), -n));
+  const dates = [4, 3, 2, 1, 0].map(n => addDays(new Date(), -n));
   const recs = dates.map(d => dayRecord(dateKey(d)));
-  const series = (unit, icon, pick) => { const vals = recs.map(pick); return { unit, icon, vals, total: vals.reduce((a, b) => a + b, 0).toLocaleString() }; };
+  const series = (unit, icon, pick, fallbackTotal = null) => {
+    const vals = recs.map(pick);
+    const sum = vals.reduce((a, b) => a + b, 0);
+    const total = fallbackTotal !== null ? Math.max(sum, fallbackTotal) : sum;
+    return { unit, icon, vals, total: Number(total || 0).toLocaleString() };
+  };
+  const learnedCount = Array.isArray(state.learnedWords) ? state.learnedWords.length : 0; //[span_1](start_span)[span_1](end_span)
   const dataMap = {
     Hasanat: series('Hasanat', '💗', r => r.hasanat),
     Verses: series('Verses', '📖', r => r.verses),
     Pages: series('Pages', '📄', r => r.pages),
-    Time: series('Minutes', '⏱️', r => Math.round(r.seconds / 60))
+    Time: series('Minutes', '⏱️', r => Math.round((r.seconds || 0) / 60)),
+    Words: series('Words', '🧠', r => r.words || 0, learnedCount)
   };
   const cfg = dataMap[metric] || dataMap.Hasanat;
   const maxVal = Math.max(1, ...cfg.vals) * 1.12;
@@ -17,19 +24,19 @@ function buildJourneyChartSVG(metric) {
   };
   const W = 320, H = 190, left = 40, right = 12, top = 12, bottom = 28;
   const chartW = W - left - right, chartH = H - top - bottom;
-  const xs = [0,1,2,3,4].map(i => left + (i * chartW) / 4);
+  const xs = [0, 1, 2, 3, 4].map(i => left + (i * chartW) / 4);
   const ys = cfg.vals.map(v => top + chartH - (v / maxVal) * chartH);
-  const linePath = xs.map((x, i) => `${i===0?'M':'L'}${x.toFixed(1)},${ys[i].toFixed(1)}`).join(' ');
-  const areaPath = `${linePath} L${xs[4].toFixed(1)},${(top+chartH).toFixed(1)} L${xs[0].toFixed(1)},${(top+chartH).toFixed(1)} Z`;
+  const linePath = xs.map((x, i) => `${i === 0 ? 'M' : 'L'}${x.toFixed(1)},${ys[i].toFixed(1)}`).join(' ');
+  const areaPath = `${linePath} L${xs[4].toFixed(1)},${(top + chartH).toFixed(1)} L${xs[0].toFixed(1)},${(top + chartH).toFixed(1)} Z`;
   const labels = dates.map(d => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }));
   const gridLines = [0, 0.2, 0.4, 0.6, 0.8, 1].map(frac => {
     const y = top + chartH - frac * chartH;
     const lbl = fmtY(frac * maxVal);
-    return `<line x1="${left}" y1="${y.toFixed(1)}" x2="${W-right}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.14)" stroke-dasharray="4 4"/>` +
-           `<text x="${left-6}" y="${(y+4).toFixed(1)}" fill="#a1a1aa" font-size="10" text-anchor="end">${lbl}</text>`;
+    return `<line x1="${left}" y1="${y.toFixed(1)}" x2="${W - right}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,0.14)" stroke-dasharray="4 4"/>` +
+           `<text x="${left - 6}" y="${(y + 4).toFixed(1)}" fill="#a1a1aa" font-size="10" text-anchor="end">${lbl}</text>`;
   }).join('');
   const dots = xs.map((x, i) => `<circle cx="${x.toFixed(1)}" cy="${ys[i].toFixed(1)}" r="4" fill="#fb7185"/>`).join('');
-  const xLabels = xs.map((x, i) => `<text x="${x.toFixed(1)}" y="${H-8}" fill="#d4d4d8" font-size="10" text-anchor="middle">${labels[i]}</text>`).join('');
+  const xLabels = xs.map((x, i) => `<text x="${x.toFixed(1)}" y="${H - 8}" fill="#d4d4d8" font-size="10" text-anchor="middle">${labels[i]}</text>`).join('');
 
   return {
     cfg,
@@ -48,7 +55,8 @@ function buildJourneyChartSVG(metric) {
 }
 
 function openJourneyDrawer() {
-  const m = state.journeyMetric || 'Hasanat';
+  const metrics = ['Hasanat', 'Verses', 'Pages', 'Time', 'Words'];
+  const m = metrics.includes(state.journeyMetric) ? state.journeyMetric : 'Hasanat';
   const expanded = !!state.journeyCalExpanded;
   const sel = state.journeySelectedDay || dateKey();
   const { cfg, svg } = buildJourneyChartSVG(m);
@@ -56,7 +64,7 @@ function openJourneyDrawer() {
   const month = new Date(now.getFullYear(), now.getMonth() + state.journeyMonthOffset, 1);
   const monthLabel = month.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
   const hijri = getHijriInfo(state.hijriOffset + Math.round((addDays(month, 14) - now) / 86400000));
-  const head = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(n => `<div style="font-size:10.5px; color:#a1a1aa; font-weight:700; padding-bottom:4px;">${n}</div>`).join('');
+  const head = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map(n => `<div style="font-size:10.5px; color:#a1a1aa; font-weight:700; padding-bottom:4px;">${n}</div>`).join('');
   const cell = d => { const k = dateKey(d); return `<div class="cal-day ${dayClass(k)} ${k === sel ? 'selected' : ''}" onclick="state.journeySelectedDay='${k}'; openDayStats('${k}');">${d.getDate()}</div>`; };
   const monday = addDays(now, -((now.getDay() + 6) % 7));
   const length = new Date(month.getFullYear(), month.getMonth() + 1, 0).getDate();
@@ -64,6 +72,9 @@ function openJourneyDrawer() {
     ? '<div class="cal-day empty"></div>'.repeat((month.getDay() + 6) % 7) + Array.from({ length }, (_, i) => cell(addDays(month, i))).join('')
     : Array.from({ length: 7 }, (_, i) => cell(addDays(monday, i))).join('');
   const grid = `<div class="cal-grid" style="margin-top:10px;">${head}${cells}</div>`;
+  const tabs = metrics.map(key =>
+    `<button type="button" class="pill-btn ${key === m ? 'active' : ''}" onclick="state.journeyMetric='${key}'; openJourneyDrawer();">${key}</button>`
+  ).join('');
 
   openDrawer(`
     <div class="card-row">
@@ -95,9 +106,21 @@ function openJourneyDrawer() {
     </div>
     <div style="text-align:center; margin-top:-6px;">
       <button class="j-view-more" onclick="state.journeyCalExpanded=!state.journeyCalExpanded; state.journeyMonthOffset=0; openJourneyDrawer();">
-        <span style="width:18px; height:18px; border-radius:50%; border:1.5px solid #e5e7eb; display:inline-flex; align-items:center; justify-content:center; font-size:12px;">${expanded?'−':'+'}</span>
+        <span style="width:18px; height:18px; border-radius:50%; border:1.5px solid #e5e7eb; display:inline-flex; align-items:center; justify-content:center; font-size:12px;">${expanded ? '−' : '+'}</span>
         <span>${expanded ? 'Show Week' : 'View More'}</span>
       </button>
+    </div>
+
+    <div class="j-chart-card" style="gap:10px;">
+      <div style="display:flex; flex-wrap:wrap; gap:6px;">${tabs}</div>
+      <div class="card-row" style="margin-top:2px;">
+        <div>
+          <div style="font-size:12px; color:#a1a1aa; font-weight:600;">You have earned</div>
+          <div style="font-size:22px; font-weight:800;">${cfg.total} ${cfg.unit}</div>
+        </div>
+        <span style="font-size:24px;">${cfg.icon}</span>
+      </div>
+      ${svg}
     </div>
 
     <div class="j-chart-card" style="gap:10px;">
@@ -122,7 +145,7 @@ function openDayStats(key) {
   const title = new Date(`${key}T12:00:00`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
   const row = (label, val) => `<div class="rec-item"><span>${label}</span><strong>${val}</strong></div>`;
   document.getElementById('day-stats-box').innerHTML = `<h3 style="text-align:center;">${title}</h3>`
-    + row('💗 Hasanat', d.hasanat.toLocaleString()) + row('📖 Verses', d.verses) + row('📄 Pages', d.pages) + row('⏱️ Time', formatDuration(d.seconds))
+    + row('💗 Hasanat', d.hasanat.toLocaleString()) + row('📖 Verses', d.verses) + row('📄 Pages', d.pages) + row('⏱️ Time', formatDuration(d.seconds)) + row('🧠 Words', d.words || 0)
     + '<button class="btn-secondary" onclick="closeDayStatsModal()">Close</button>';
   document.getElementById('day-stats-modal').classList.add('open');
 }
