@@ -9,6 +9,9 @@ function levelTime(min) { return min > 360 ? '6+ hours' : min < 60 ? `${min} min
 const LEVEL_ICONS = ['🌱','🔍','📖','📚','💭','🌙','🤍','🔥','💫','🔁',
   '🧭','🗺️','💪','⏳','🤲','🌾','⛰️','🕊️','💡','📿','👑'];
 function renderStreakIcon() {
+  const iconEl = document.getElementById('streak-icon');
+  const btn = document.getElementById('streak-btn');
+  if (!iconEl || !btn) return;
   const days = state.streak;
   const [icon, colour] = state.streakPaused ? ['❄️', '#7dd3fc']
     : days >= 365 ? ['👑', '#facc15']
@@ -17,8 +20,7 @@ function renderStreakIcon() {
     : days >= 7 ? ['🌟', '#fbbf24']
     : days >= 1 ? ['🔥', '#fb923c']
     : ['🕯️', ''];
-  document.getElementById('streak-icon').textContent = icon;
-  const btn = document.getElementById('streak-btn');
+  iconEl.textContent = icon;
   btn.style.borderColor = colour;
   btn.style.boxShadow = colour ? `0 0 10px ${colour}` : '';
 }
