@@ -75,12 +75,3 @@ function markRead(list) {
   });
   updateHomeStats(); updateReaderStats(); save();
 }
-
-
-// Add to state object in js/core/state.js
-translationSize: 15,
-arabicBold: false,
-habitsByDay: {}, // { '2027-01-01': { prayed: true, fasted: false, morning_adhkar: true } }
-
-// Add 'translationSize', 'arabicBold', 'habitsByDay' to SAVED_FIELDS
-
