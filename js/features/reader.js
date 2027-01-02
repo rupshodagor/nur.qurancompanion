@@ -206,11 +206,19 @@ function renderVerse() {
 }
 
 function finishReading() {
-  if (guide && state.readerMode === 'verse') { countGuideStep(); showToast('Session saved'); return switchScreen('home'); }
+  if (guide && state.readerMode === 'verse' && typeof countGuideStep === 'function') {
+    countGuideStep();
+    showToast('Session saved');
+    return switchScreen('home');
+  }
   if (state.readerMode === 'page') {
     if (!currentPageVerses.length) return showToast('The page has not loaded yet');
     completePage();
-  } else markRead(state.readerMode === 'list' ? VERSES : [currentVerse()]);
+  } else {
+    const target = state.readerMode === 'list' ? VERSES : [currentVerse()].filter(Boolean);
+    if (target.length) markRead(target);
+  }
+  if (typeof save === 'function') save();
   showToast('Session saved');
   switchScreen('home');
 }
