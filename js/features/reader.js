@@ -206,21 +206,26 @@ function renderVerse() {
 }
 
 function finishReading() {
-  if (guide && state.readerMode === 'verse' && typeof countGuideStep === 'function') {
-    countGuideStep();
+  try {
+    if (typeof guide !== 'undefined' && guide && state.readerMode === 'verse' && typeof countGuideStep === 'function') {
+      countGuideStep();
+      showToast('Session saved');
+      return switchScreen('home');
+    }
+    if (state.readerMode === 'page') {
+      if (!currentPageVerses.length) return showToast('The page has not loaded yet');
+      completePage();
+    } else {
+      const target = state.readerMode === 'list' ? VERSES : [currentVerse()].filter(Boolean);
+      if (target.length && typeof markRead === 'function') markRead(target);
+    }
+    if (typeof save === 'function') save();
     showToast('Session saved');
-    return switchScreen('home');
+    switchScreen('home');
+  } catch (err) {
+    console.error('finishReading failed:', err);
+    if (typeof showToast === 'function') showToast(`Could not save: ${err.message}`);
   }
-  if (state.readerMode === 'page') {
-    if (!currentPageVerses.length) return showToast('The page has not loaded yet');
-    completePage();
-  } else {
-    const target = state.readerMode === 'list' ? VERSES : [currentVerse()].filter(Boolean);
-    if (target.length) markRead(target);
-  }
-  if (typeof save === 'function') save();
-  showToast('Session saved');
-  switchScreen('home');
 }
 function completePage() {
   const rec = todayRecord(), page = state.currentMushafPage;
