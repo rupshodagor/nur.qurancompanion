@@ -205,6 +205,7 @@ function renderVerse() {
   }
 }
 
+JavaScript
 function finishReading() {
   try {
     if (typeof guide !== 'undefined' && guide && state.readerMode === 'verse' && typeof countGuideStep === 'function') {
