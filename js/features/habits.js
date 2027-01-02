@@ -244,7 +244,7 @@ async function openHabitReading(id) {
   }
   const title = document.querySelector('#reader-drawer-content strong')?.textContent;
   if (!document.getElementById('reader-drawer').classList.contains('open') || title !== item.title) return;
-  openDrawer(`${head}${html}<button class="btn-primary" onclick="habitDay='${key}'; finishReading('${key}', '${id}'); closeReaderDrawer();">✓ Mark all read</button>`);
+  openDrawer(`${head}${html}<button class="btn-primary" onclick="habitDay='${key}'; finishHabitReading('${key}', '${id}'); closeReaderDrawer();">✓ Mark all read</button>`);
 }
 // Saved count, or full if the habit was ticked, or what was already read from the Nightly card
 function cardCount(key, id, slot, times, parts) {
@@ -308,7 +308,7 @@ function resetDhikr(card) {
   linkCard(card, false);
   save();
 }
-function finishReading(key, id) {
+function finishHabitReading(key, id) {
   document.querySelectorAll('#reader-drawer-content .h-count').forEach(c => showCount(c, Number(c.dataset.times)));
   setHabit(id, true, key);
 }
