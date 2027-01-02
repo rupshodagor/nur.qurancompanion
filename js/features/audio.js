@@ -1,0 +1,61 @@
+// ---------- Listen to the verse on screen ----------
+// Add-on file: load it after the other scripts and before js/main.js.
+// Audio: Mishary Alafasy, streamed from the Islamic Network CDN (alquran.cloud).
+
+const verseAudio = new Audio();
+let verseAudioKey = '';
+
+function audioButton(playing) {
+  audioPlaying = playing;
+  const button = document.getElementById('btn-audio');
+  if (!button) return;
+  button.textContent = playing ? '⏸' : '▶';
+  button.setAttribute('aria-label', playing ? 'Pause recitation' : 'Play recitation');
+}
+function stopVerseAudio() {
+  verseAudio.pause();
+  verseAudioKey = '';
+  audioButton(false);
+}
+// The audio files are numbered 1 to 6236 across the whole Qur'an
+function ayahNumber(v) {
+  return ALL_SURAHS_LIST.filter(s => s.number < v.surah).reduce((n, s) => n + s.numberOfAyahs, v.ayah);
+}
+toggleAudio = async function () {
+  const v = currentVerse(), key = `${v.surah}:${v.ayah}`;
+  if (verseAudioKey === key && !verseAudio.paused) { verseAudio.pause(); return audioButton(false); }
+  if (verseAudioKey !== key) {
+    if (!ALL_SURAHS_LIST && !await loadSurahList()) return showToast('Audio needs a connection');
+    verseAudioKey = key;
+    verseAudio.src = `https://cdn.islamic.network/quran/audio/128/ar.alafasy/${ayahNumber(v)}.mp3`;
+  }
+  verseAudio.playbackRate = parseFloat(speeds[speedIdx]);
+  audioButton(true);
+  try { await verseAudio.play(); } catch (e) { audioButton(false); showToast('Tap play again'); }
+};
+const baseSpeed = cycleSpeed;
+cycleSpeed = function () { baseSpeed(); verseAudio.playbackRate = parseFloat(speeds[speedIdx]); };
+verseAudio.addEventListener('ended', () => audioButton(false));
+verseAudio.addEventListener('error', () => { if (verseAudioKey) { stopVerseAudio(); showToast("Couldn't play. Check your connection."); } });
+
+// Stop when you move to another verse, change reading mode or leave the reader
+const baseRenderVerse = renderVerse;
+renderVerse = function () {
+  baseRenderVerse();
+  const v = currentVerse();
+  if (verseAudioKey && (state.readerMode !== 'verse' || verseAudioKey !== `${v.surah}:${v.ayah}`)) stopVerseAudio();
+};
+const baseSwitchScreen = switchScreen;
+switchScreen = function (name) { if (name !== 'reader') stopVerseAudio(); baseSwitchScreen(name); };
+
+// Make the buttons visible again, whatever styling index.html gives them
+(function showAudioButtons() {
+  const css = document.head.appendChild(document.createElement('style'));
+  css.textContent = `
+    #btn-audio { width:34px !important; height:34px !important; border-radius:50% !important; background:#7c3aed !important; color:#fff !important; display:flex !important; align-items:center; justify-content:center; cursor:pointer; }
+    #btn-speed { color:#2e1065 !important; font-size:11px !important; font-weight:800; cursor:pointer; }`;
+  const speed = document.getElementById('btn-speed');
+  if (speed) { speed.parentElement.style.display = 'flex'; speed.textContent = speeds[speedIdx]; }
+  audioButton(false);
+  loadSurahList(); // ready before the first tap, which iPhones require
+})();
