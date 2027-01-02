@@ -2,24 +2,32 @@
 // Add-on file: load it after the other scripts and before js/main.js.
 // It does not require changes to index.html beyond that one <script> line.
 
-SAVED_FIELDS.push('englishSize', 'arabicBold', 'habits', 'customHabits', 'habitsOptional', 'habitCounts');
-Object.assign(state, { englishSize: 16.5, arabicBold: false, habits: {}, customHabits: [], habitsOptional: false, habitCounts: {} });
+SAVED_FIELDS.push('englishSize', 'showEnglish', 'arabicBold', 'habits', 'customHabits', 'habitsOptional', 'habitCounts');
+Object.assign(state, { englishSize: 16.5, showEnglish: true, arabicBold: false, habits: {}, customHabits: [], habitsOptional: false, habitCounts: {} });
 
 // ===== 1. Text settings =====
 function applyTextStyles() {
   let tag = document.getElementById('text-prefs');
   if (!tag) { tag = document.head.appendChild(document.createElement('style')); tag.id = 'text-prefs'; }
   const e = state.englishSize;
+  const hideEn = state.showEnglish === false;
   tag.textContent = `
-    .translation-text { font-size:${e}px !important; }
-    .r-list-en, .h-en { font-size:${Math.max(11, e - 3)}px !important; }
-    #reader-page-view .r-mushaf-inner > div[style*="dashed"] { font-size:${Math.max(11, e - 4)}px !important; }
+    .translation-text { font-size:${e}px !important; ${hideEn ? 'display:none !important;' : ''} }
+    .r-list-en, .h-en { font-size:${Math.max(11, e - 3)}px !important; ${hideEn ? 'display:none !important;' : ''} }
+    #reader-page-view .r-mushaf-inner > div[style*="dashed"] { font-size:${Math.max(11, e - 4)}px !important; ${hideEn ? 'display:none !important;' : ''} }
     ${state.arabicBold ? '.arabic-text, .r-mushaf-body, .r-bismillah, .h-ar { -webkit-text-stroke-width:0.6px; }' : ''}`;
 }
 function setEnglishSize(value) {
   state.englishSize = parseFloat(value);
-  document.getElementById('en-size-label').textContent = `${state.englishSize}px`;
+  const label = document.getElementById('en-size-label');
+  if (label) label.textContent = `${state.englishSize}px`;
   document.querySelectorAll('.en-preview').forEach(el => { el.style.fontSize = `${state.englishSize - 3}px`; });
+  applyTextStyles(); save();
+}
+function toggleEnglishTranslation(button) {
+  state.showEnglish = state.showEnglish === false;
+  button.textContent = state.showEnglish ? 'On' : 'Off';
+  button.className = `toggle-pill ${state.showEnglish ? 'on' : 'off'}`;
   applyTextStyles(); save();
 }
 function toggleArabicBold(button) {
@@ -34,7 +42,9 @@ openReaderSettingsDrawer = function (backToApp = false) {
   const arabicLabel = document.getElementById('size-label');
   if (!arabicLabel) return;
   arabicLabel.previousElementSibling.textContent = 'Arabic size';
+  const showEn = state.showEnglish !== false;
   arabicLabel.closest('.card').insertAdjacentHTML('beforeend', `
+    <div class="card-row"><strong style="font-size:12.5px;">English translation</strong><button class="toggle-pill ${showEn ? 'on' : 'off'}" onclick="toggleEnglishTranslation(this)">${showEn ? 'On' : 'Off'}</button></div>
     <div class="card-row" style="font-size:12px; color:var(--muted);"><span>English size</span><strong id="en-size-label" style="color:var(--text);">${state.englishSize}px</strong></div>
     <input type="range" min="12.5" max="26" step="0.5" value="${state.englishSize}" oninput="setEnglishSize(this.value)" style="width:100%; accent-color:var(--accent);" />
     <div class="card-row"><strong style="font-size:12.5px;">Bold Arabic</strong><button class="toggle-pill ${state.arabicBold ? 'on' : 'off'}" onclick="toggleArabicBold(this)">${state.arabicBold ? 'On' : 'Off'}</button></div>`);
